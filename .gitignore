@@ -1,0 +1,47 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Variable files
+*.tfvars
+*.tfvars.json
+
+# Generated/local secrets
+ansible-vars.json
+*.pem
+*.key
+*.crt
+*.env
+.env
+
+# temp files
+*~
+*.bak
+*.tmp
+*.swp
+*.swo
+*.tf.txt
+*.yml.txt
+
+
+*.tfplan
+plan.out
+
+
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+*.log
+
+
+.DS_Store
+Thumbs.db
+
+
+# Keep this committed for reproducible providers
+# .terraform.lock.hcl
