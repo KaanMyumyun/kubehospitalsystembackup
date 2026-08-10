@@ -104,21 +104,39 @@ fi
 
 CURRENT_IP=$(curl -s http://checkip.amazonaws.com | tr -d '\n')
 
+NOIP_UPDATE_RESPONSE=$(curl -fsS \
+    -A "hospital-iac/1.0" \
+    --user "${noip_email}:${noip_password}" \
+    "https://dynupdate.no-ip.com/nic/update?hostname=$${DOMAIN}&myip=$${CURRENT_IP}" || true)
+
+echo "No-IP update response for $${DOMAIN}: $${NOIP_UPDATE_RESPONSE:-<failed>}"
+
+if ! [[ "$${NOIP_UPDATE_RESPONSE}" =~ ^(good|nochg)[[:space:]] ]]; then
+    echo "WARNING: No-IP did not accept the update for $${DOMAIN}. Confirm this hostname exists in the configured No-IP account."
+fi
+
 echo "Instance IP: $${CURRENT_IP} — waiting for $${DOMAIN} to resolve to it..."
 
-for i in $(seq 1 30); do
+DNS_READY=false
+
+for i in $(seq 1 60); do
     RESOLVED=$(dig +short "$${DOMAIN}" @8.8.8.8 \
         | awk '/^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/ { print; exit }' || true)
 
-    echo "[$${i}/30] $${DOMAIN} -> $${RESOLVED:-<pending>}"
+    echo "[$${i}/60] $${DOMAIN} -> $${RESOLVED:-<pending>}"
 
     if [ "$${RESOLVED}" = "$${CURRENT_IP}" ]; then
         echo "DNS propagated."
+        DNS_READY=true
         break
     fi
 
     sleep 10
 done
+
+if [ "$${DNS_READY}" != true ]; then
+    echo "WARNING: $${DOMAIN} did not resolve to $${CURRENT_IP}; cert-manager may not be able to issue TLS."
+fi
 
 curl -sfL https://get.k3s.io | sh -
 
@@ -153,7 +171,7 @@ spec:
     spec:
       containers:
       - name: hospital-backend
-        image: kstkaan/hospital-backend:latest
+        image: kstkaan/hospital-backend:pr1
 
         ports:
         - containerPort: 8080
@@ -207,7 +225,7 @@ spec:
     spec:
       containers:
       - name: hospital-frontend
-        image: kstkaan/hospital-frontend:latest
+        image: kstkaan/hospital-frontend:pr1-http
 
         ports:
         - containerPort: 8080
@@ -394,3 +412,14 @@ sudo k3s kubectl wait \
 sudo k3s kubectl apply -f /home/ec2-user/deployment.yml
 
 sudo k3s kubectl apply -f /home/ec2-user/ingress.yml
+
+if sudo k3s kubectl wait \
+  --for=condition=Ready certificate/hospital-tls \
+  --timeout=300s; then
+  echo "TLS certificate is ready; switching frontend to HTTPS image pr1."
+  sudo k3s kubectl set image deployment/hospital-frontend \
+    hospital-frontend=kstkaan/hospital-frontend:pr1
+  sudo k3s kubectl rollout status deployment/hospital-frontend --timeout=180s
+else
+  echo "WARNING: TLS certificate is not ready; keeping HTTP fallback frontend image pr1-http."
+fi

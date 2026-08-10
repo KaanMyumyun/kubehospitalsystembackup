@@ -1,9 +1,13 @@
-# EC2 instance
+resource "terraform_data" "startup_config" {
+  input = filesha256("${path.module}/start.sh")
+}
+
 resource "aws_instance" "example" {
-  ami                    = data.aws_ami.amzn_linux_2023.id
-  instance_type          = "t3.small"
-  subnet_id              = aws_subnet.public.id
-  vpc_security_group_ids = [aws_security_group.allow_web.id]
+  ami                         = data.aws_ami.amzn_linux_2023.id
+  instance_type               = "t3.small"
+  subnet_id                   = aws_subnet.public.id
+  vpc_security_group_ids      = [aws_security_group.allow_web.id]
+  user_data_replace_on_change = true
 
   key_name = "ec2-key"
 
@@ -17,5 +21,11 @@ resource "aws_instance" "example" {
 
   tags = {
     Name = "kubehospitalsystem"
+  }
+
+  lifecycle {
+    replace_triggered_by = [
+      terraform_data.startup_config
+    ]
   }
 }

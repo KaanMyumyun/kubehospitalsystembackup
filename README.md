@@ -33,6 +33,9 @@ k3s Cluster
 - Traefik ingress routing
 - HTTPS certificates with cert-manager and Let's Encrypt
 - Dynamic DNS updates with No-IP
+- Frontend fallback image:
+  - starts with `kstkaan/hospital-frontend:pr1-http`
+  - switches to `kstkaan/hospital-frontend:pr1` when the Kubernetes TLS certificate is ready
 
 ## AWS Resources Created
 
@@ -140,6 +143,11 @@ The application is exposed through the configured domain:
 http://your-domain.example.com
 https://your-domain.example.com
 ```
+
+During bootstrap, the frontend starts with the HTTP fallback image so the app
+can still serve traffic while cert-manager is issuing the TLS certificate. If
+the `hospital-tls` certificate becomes ready, the script switches the frontend
+deployment to the normal HTTPS image.
 
 API routes are available through:
 

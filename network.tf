@@ -1,4 +1,3 @@
-# VPC
 resource "aws_vpc" "example" {
   cidr_block = "172.16.0.0/16"
 
@@ -7,7 +6,6 @@ resource "aws_vpc" "example" {
   }
 }
 
-# Public subnet
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.example.id
   cidr_block              = "172.16.1.0/24"
@@ -19,7 +17,6 @@ resource "aws_subnet" "public" {
   }
 }
 
-# Internet Gateway
 resource "aws_internet_gateway" "gw" {
   vpc_id = aws_vpc.example.id
 
@@ -28,7 +25,6 @@ resource "aws_internet_gateway" "gw" {
   }
 }
 
-# Route Table
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.example.id
 
@@ -42,7 +38,6 @@ resource "aws_route_table" "public" {
   }
 }
 
-# Route Table Association
 resource "aws_route_table_association" "public" {
   subnet_id      = aws_subnet.public.id
   route_table_id = aws_route_table.public.id

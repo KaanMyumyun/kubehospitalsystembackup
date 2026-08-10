@@ -1,4 +1,3 @@
-# Security Group
 resource "aws_security_group" "allow_web" {
   name        = "allow_web"
   description = "Allow HTTP HTTPS SSH"
@@ -9,7 +8,6 @@ resource "aws_security_group" "allow_web" {
   }
 }
 
-# HTTP
 resource "aws_vpc_security_group_ingress_rule" "http" {
   security_group_id = aws_security_group.allow_web.id
   cidr_ipv4         = "0.0.0.0/0"
@@ -18,7 +16,6 @@ resource "aws_vpc_security_group_ingress_rule" "http" {
   ip_protocol       = "tcp"
 }
 
-# HTTPS
 resource "aws_vpc_security_group_ingress_rule" "https" {
   security_group_id = aws_security_group.allow_web.id
   cidr_ipv4         = "0.0.0.0/0"
@@ -27,7 +24,6 @@ resource "aws_vpc_security_group_ingress_rule" "https" {
   ip_protocol       = "tcp"
 }
 
-# SSH
 resource "aws_vpc_security_group_ingress_rule" "ssh" {
   security_group_id = aws_security_group.allow_web.id
   cidr_ipv4         = "0.0.0.0/0"
@@ -36,7 +32,6 @@ resource "aws_vpc_security_group_ingress_rule" "ssh" {
   ip_protocol       = "tcp"
 }
 
-# Outbound
 resource "aws_vpc_security_group_egress_rule" "all" {
   security_group_id = aws_security_group.allow_web.id
   cidr_ipv4         = "0.0.0.0/0"
