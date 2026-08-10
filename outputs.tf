@@ -10,6 +10,10 @@ output "app_url" {
   value = "http://${var.domain_name}"
 }
 
+output "app_url_https_if_certificate_ready" {
+  value = "https://${var.domain_name}"
+}
+
 output "script_running_live" {
   value = "sudo tail -f /var/log/cloud-init-output.log"
 }

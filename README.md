@@ -132,6 +132,7 @@ Useful outputs include:
 instance_ip
 ssh_command
 app_url
+app_url_https_if_certificate_ready
 script_running_live
 ```
 
@@ -143,6 +144,10 @@ The application is exposed through the configured domain:
 http://your-domain.example.com
 https://your-domain.example.com
 ```
+
+Terraform prints `app_url` as the HTTP-safe URL and
+`app_url_https_if_certificate_ready` for the HTTPS URL after cert-manager has
+created the TLS certificate.
 
 During bootstrap, the frontend starts with the HTTP fallback image so the app
 can still serve traffic while cert-manager is issuing the TLS certificate. If
