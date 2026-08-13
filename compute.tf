@@ -9,7 +9,7 @@ resource "aws_instance" "example" {
   vpc_security_group_ids      = [aws_security_group.allow_web.id]
   user_data_replace_on_change = true
 
-  key_name = "ec2-key"
+  key_name = var.aws_key_pair_name
 
   user_data = templatefile("start.sh", {
     connection_string = var.connection_string

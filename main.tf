@@ -4,9 +4,14 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+
+    http = {
+      source  = "hashicorp/http"
+      version = "~> 3.5"
+    }
   }
 }
 
 provider "aws" {
-  region = "eu-north-1"
+  region = var.aws_region
 }

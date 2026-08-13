@@ -10,7 +10,7 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.example.id
   cidr_block              = "172.16.1.0/24"
   map_public_ip_on_launch = true
-  availability_zone       = "eu-north-1b"
+  availability_zone       = var.aws_availability_zone
 
   tags = {
     Name = "public-subnet"
